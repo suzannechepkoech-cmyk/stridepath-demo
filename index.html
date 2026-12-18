@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StridePath AI demo</title>
+<meta name="claude:search" content="A clickable product demo of an AI layer for disability support providers, following one participant through five screens after a pitch overview of the problem, privacy model and pilot offer. A coordinator approves an AI-drafted shift card, a support worker reads it on a phone mock-up and logs prompt levels, a therapist sees incident patterns, a provider views a 90-day review evidence pack with charts, and family get a monthly snapshot. A notes and plans screen shows notes and plans syncing from the care app or uploaded by guest link and being anonymised. A provider dashboard shows connected care apps, pilot participants and pending sign-offs. Teal and coral app mock-up with role tabs, like a SaaS prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1716);--panel:light-dark(#f1f5f4,#17211f);--line:light-dark(#d7e2e0,#2a3836);
+--ink:light-dark(#10201e,#e8f0ee);--mute:light-dark(#4d615e,#9fb3af);
+--teal:light-dark(#0d4d4b,#0b3a38);--teal2:light-dark(#0d6b66,#7fd1c8);--coral:light-dark(#e2502a,#ff7a52);
+--s1:light-dark(#b7dcd8,#2f5753);--s2:light-dark(#4fa39c,#3f938b);--s3:light-dark(#0d6b66,#8fdcd3);
+--ok:light-dark(#0b7a3b,#4cc27c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800}
+h3{font-size:18px;font-weight:600}
+p{margin:0 0 .8em;max-width:68ch}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--teal2);background:transparent;color:var(--teal2);cursor:pointer}
+button.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+textarea{font:inherit;font-size:16px;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--teal);color:#fff;padding:14px max(4vw,16px) 0}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
+.logo svg{flex:none}
+.priv{font-size:13px;color:#cfe7e4;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.priv label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:44px}
+.priv input{width:20px;height:20px;accent-color:var(--coral)}
+nav{max-width:1240px;margin:8px auto 0;display:flex;overflow-x:auto;gap:4px}
+nav a{flex:none;color:#d8ecea;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;display:flex;gap:8px;align-items:center}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav .dot{width:8px;height:8px;border-radius:50%;background:var(--coral)}
+nav .dot.ok{background:#6fe3a0}
+section[data-v]{display:none}section[data-v].on{display:block}
+.sub{color:var(--mute);font-size:15px}
+.note{font-size:13px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(18px,3vw,36px);align-items:start}
+.panel{background:var(--panel);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.src{display:grid;gap:10px;margin:12px 0}
+.src div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.src b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.tag.warn{color:var(--coral);border-color:var(--coral)}
+ol.bul{padding:0;margin:0;list-style:none;display:grid;gap:10px;counter-reset:b}
+ol.bul li{counter-increment:b;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
+ol.bul li::before{content:counter(b);width:32px;height:32px;border-radius:50%;background:var(--teal2);color:var(--bg);display:grid;place-items:center;font-weight:800}
+ol.bul textarea{min-height:64px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+.flow span{font-size:13px;padding:6px 10px;border-radius:8px;background:var(--panel);color:var(--mute)}
+.flow span.on{background:var(--teal2);color:var(--bg);font-weight:600}
+/* phone */
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,4vw,48px);align-items:start}
+.phone{width:min(100%,360px);margin:0 auto;border-radius:44px;background:#0a0f0e;padding:12px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5),inset 0 0 0 2px #2a3331}
+.screen{border-radius:34px;overflow:hidden;background:#f6f8f7;color:#10201e;min-height:640px;color-scheme:light}
+.sbar{display:flex;justify-content:space-between;padding:12px 24px 6px;font-size:13px;font-weight:600}
+.notch{width:110px;height:26px;border-radius:20px;background:#0a0f0e;margin:-6px auto 4px}
+.apphd{padding:8px 18px 14px;border-bottom:1px solid #dde5e3}
+.apphd small{color:#5a6c69;font-size:13px}
+.apphd strong{display:block;font-size:20px}
+.card{margin:14px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.card .hd b{font-size:15px;color:#0d6b66}
+.card .goal{background:#0d4d4b;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+.card ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.timer{font-size:13px;font-weight:600;color:#e2502a}
+.locked{margin:14px;padding:28px 18px;text-align:center;color:#5a6c69;border:2px dashed #c9d6d3;border-radius:18px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+.seg button{padding:8px 4px;font-size:14px;border-color:#0d6b66;color:#0d6b66;background:#fff}
+.seg button[aria-pressed=true]{background:#0d6b66;color:#fff}
+.item{display:grid;grid-template-columns:1fr;gap:2px;margin-top:8px;font-size:14px;font-weight:600}
+.screen textarea{background:#fff;color:#10201e;border-color:#c9d6d3}
+.screen button.pri{width:100%;margin-top:10px}
+.log{display:grid;gap:8px}
+.log div{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log small{color:var(--mute);font-size:13px}
+.pill{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;color:#fff;white-space:nowrap;align-self:start}
+/* figures */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:18px 0 24px}
+.kpi{border-top:3px solid var(--ink);padding-top:10px}
+.kpi strong{display:block;font-size:clamp(34px,4.5vw,48px);font-weight:800;line-height:1}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi em{font-style:normal;color:var(--teal2);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:6px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stk{display:grid;gap:14px}
+.stk .r{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center}
+.stk .r>span{font-size:14px;color:var(--mute)}
+.bar{display:flex;gap:2px;height:40px}
+.bar div{border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--bg);position:relative}
+.bar div.l{color:var(--ink)}
+.cols{display:flex;align-items:flex-end;gap:clamp(14px,4vw,40px);height:200px;border-bottom:1px solid var(--line);padding:0 8px}
+.cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-weight:700}
+.cols .c div{width:min(64px,100%);background:var(--coral);border-radius:4px 4px 0 0}
+.xl{display:flex;gap:clamp(14px,4vw,40px);padding:6px 8px 0;font-size:14px;color:var(--mute)}
+.xl span{flex:1;text-align:center}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9;max-width:220px}
+.hrs{display:grid;gap:8px;margin-top:8px}
+.hrs .r{display:grid;grid-template-columns:96px 1fr 24px;gap:10px;align-items:center;font-size:14px}
+.hrs .t{height:22px;background:var(--panel);border-radius:4px;overflow:hidden}
+.hrs .t div{height:100%;background:var(--coral);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.next div{border:1.5px solid var(--teal2);border-radius:14px;padding:16px}
+.next b{display:block;font-size:18px}
+/* family */
+.letter{max-width:720px;margin:0 auto;background:var(--panel);border-radius:22px;overflow:hidden}
+.letter .hero{background:var(--teal);color:#fff;padding:28px clamp(18px,4vw,40px)}
+.letter .hero h2{font-size:clamp(28px,4vw,40px)}
+.letter .body{padding:clamp(18px,4vw,40px)}
+.wins{display:grid;gap:12px;margin:14px 0 20px}
+.wins div{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.wins svg{width:44px;height:44px}
+.meter{height:14px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.meter div{height:100%;background:var(--teal2);border-radius:99px}
+.intro{background:var(--teal);color:#fff}
+.intro .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(24px,4vw,56px);align-items:center}
+.intro h1{font-size:clamp(34px,5vw,52px)}
+.intro p{color:#d8ecea;font-size:18px}
+.intro .pri{font-size:18px;padding:14px 26px}
+.cyc svg{width:100%;height:auto;display:block}.cyc figcaption{color:#cfe7e4;font-size:15px;text-align:center;margin-top:6px}.mini{display:grid;gap:10px}
+.mini div{background:rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}
+.mini b{display:block}
+.mini span{color:#cfe7e4;font-size:15px}
+.mini i{font-style:normal;width:44px;height:44px;border-radius:50%;background:#ff7a52;display:grid;place-items:center;font-weight:800;font-size:18px}
+.probs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.probs div{background:var(--panel);border-radius:14px;padding:18px}
+.probs b{display:block;font-size:18px;margin-bottom:4px}
+.probs p{font-size:15px;margin:0 0 8px;color:var(--mute)}
+.probs p.fix{color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:2px;margin-top:16px;border-radius:14px;overflow:hidden}
+.steps div{background:var(--panel);padding:18px}
+.steps strong{display:block;font-size:34px;color:var(--coral);line-height:1}
+.pilot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:16px}
+.pilot div{border-top:3px solid var(--coral);padding-top:10px}
+.pilot strong{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.05}
+.pilot span{font-size:15px;color:var(--mute)}
+.sign{display:grid;gap:6px;margin-top:16px}
+.sign div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.sign b.ok{color:var(--ok)}.sign b.wait{color:var(--coral)}
+#thCard ol{margin:0 0 4px;padding-left:20px;display:grid;gap:4px;color:var(--ink)}
+.conn{display:grid;gap:8px;margin-top:8px}
+.conn div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.conn small{display:block;color:var(--mute);font-size:13px}
+.conn button{min-height:40px;padding:6px 14px}
+.todo{display:grid;gap:8px;margin-top:8px}
+.todo a{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:44px}
+.todo a b{color:var(--coral);white-space:nowrap}
+.todo .done{color:var(--mute)}.todo .done b{color:var(--ok)}
+.mini-bar{height:8px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px;max-width:140px}
+.mini-bar div{height:100%;background:var(--teal2)}
+.files{display:grid;gap:8px;margin-top:12px}
+.files div{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.files small{display:block;color:var(--mute);font-size:13px}
+.files i{font-style:normal;width:40px;height:40px;border-radius:8px;background:var(--teal2);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:800}
+.files .new{border-color:var(--coral)}
+.drop{display:grid;gap:4px;place-items:center;text-align:center;border:2px dashed var(--teal2);border-radius:14px;padding:22px;margin-top:12px;cursor:pointer;background:var(--bg)}
+.drop span{color:var(--mute);font-size:14px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid var(--coral)}
+.raw{background:var(--panel);border-radius:12px;padding:16px;font-size:15px;line-height:1.7}
+.raw mark{background:light-dark(#ffd9cc,#5a2a1c);color:inherit;padding:1px 4px;border-radius:4px}
+.raw.clean mark{background:light-dark(#cdeee9,#1d4a45)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;z-index:10;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff7a52"/><path d="M8 20c3-1 4-4 6-7s4-4 8-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="8" cy="20" r="2.4" fill="#fff"/></svg>StridePath AI</div>
+    <div class="priv">
+      <span>Sydney cloud · zero data retention</span>
+      <label title="Staff browsers resolve the anonymous ID back to a name locally. The AI backend only ever sees Client #4092."><input type="checkbox" id="resolve" checked> Show name (resolved in your browser)</label>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Views">
+    <a href="#intro" data-k="intro">Overview</a>
+    <a href="#provider" data-k="provider">Provider</a>
+    <a href="#notes" data-k="notes">Notes and plans</a>
+    <a href="#approve" data-k="approve"><span class="dot" id="dotCo"></span>Coordinator</a>
+    <a href="#therapist" data-k="therapist"><span class="dot" id="dotTh"></span>Therapist</a>
+    <a href="#worker" data-k="worker">Support worker</a>
+    <a href="#evidence" data-k="evidence">NDIS evidence pack</a>
+    <a href="#family" data-k="family">Family snapshot</a>
+  </nav>
+</header>
+
+<main>
+<!-- 0 INTRO -->
+<section data-v="intro">
+ <div class="band intro"><div class="wrap">
+  <div>
+   <h1>Care plans nobody has time to read, turned into 30-second cards</h1>
+   <p>StridePath AI sits behind ShiftCare, CareMaster and Lumary. It reads the 80-page plans and daily shift notes, and gives every person around a participant the one view they need.</p>
+   <div class="row"><a class="btn pri" href="#provider" style="background:var(--coral);border-color:var(--coral);color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-size:18px;padding:12px 26px">Start the demo</a><span style="color:#cfe7e4;font-size:15px">Follows Sam (Client #4092) for 90 days. Open the screens in any order.</span></div>
+  </div>
+  <figure class="cyc" style="margin:0">
+   <svg id="cycle" viewBox="0 0 560 545" role="img" aria-label="Cycle inside a Provider ring: notes and plans from the care app feed StridePath AI in the centre, which links both ways to the coordinator, therapist, support worker, NDIS evidence pack and family"></svg>
+   <figcaption>The whole loop runs inside the provider. Its notes and plans feed in from the care app, either the coordinator or the therapist can start, and every shift log flows back round to everyone.</figcaption>
+  </figure>
+ </div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <h2>Four people, four daily headaches</h2>
+  <div class="probs">
+   <div><b>Support workers</b><p>Five minutes on their phone before a shift. No time to read an 80-page house binder.</p><p class="fix">A 5-bullet card with today's goal and the triggers to avoid.</p></div>
+   <div><b>OTs and behaviour therapists</b><p>20+ hours chasing PDFs and incident logs to write plans and reports.</p><p class="fix">Incident and ABC patterns summarised, plan drafted in minutes.</p></div>
+   <div><b>Providers and coordinators</b><p>Unpaid admin hours stitching notes together to protect NDIS funding.</p><p class="fix">An audit-ready review evidence pack that builds itself.</p></div>
+   <div><b>Parents and guardians</b><p>Usually only hear from the provider when something goes wrong.</p><p class="fix">A coordinator-approved monthly update celebrating real wins.</p></div>
+  </div>
+  <h2 style="margin-top:40px">Private by design</h2>
+  <div class="steps">
+   <div><strong>ID only</strong>Names, addresses and NDIS numbers are scrubbed on entry. The AI only sees Client #4092.</div>
+   <div><strong>Sydney</strong>All AI processing stays in ap-southeast-2 with zero data retention. Data never trains public models.</div>
+   <div><strong>Local names</strong>Staff see the real name only in their own browser, through their care-app login.</div>
+   <div><strong>Human gate</strong>A coordinator or therapist approves every card, plan and family update.</div>
+  </div>
+  <h2 style="margin-top:40px">Founding partner pilot for Adelaide providers</h2>
+  <p>For SIL and community access providers already on ShiftCare or CareMaster.</p>
+  <div class="pilot">
+   <div><strong>60 days</strong><span>low-cost trial</span></div>
+   <div><strong>3 providers</strong><span>with 15 to 60 staff</span></div>
+   <div><strong>5–10</strong><span>existing participants each, using anonymous IDs</span></div>
+   <div><strong>In return</strong><span>weekly feedback and a case study</span></div>
+  </div>
+  <div class="row" style="margin-top:28px"><a class="btn" href="#approve" style="text-decoration:none;display:inline-flex;align-items:center">Start the demo</a></div>
+ </div></div>
+</section>
+
+<!-- PROVIDER -->
+<section data-v="provider" class="band"><div class="wrap">
+  <p><span class="tag">Provider dashboard · a sample Adelaide SIL provider with 42 staff</span></p>
+  <h1>Your care app already holds the evidence. StridePath puts it to work.</h1>
+  <p class="sub">The provider connects their care app once. Shift notes and incidents flow in on their own, and approved cards go back out to staff phones. Nobody types anything twice.</p>
+  <div class="kpis">
+    <div class="kpi"><strong>30 h</strong><span>admin time a month we aim to save <em>on review reports</em></span></div>
+    <div class="kpi"><strong>Fewer</strong><span>incidents, tracked against each participant's baseline</span></div>
+    <div class="kpi"><strong>90%</strong><span>of shifts we aim to start with the card opened</span></div>
+    <div class="kpi"><strong>2</strong><span>NDIS evidence packs ready for upcoming reviews</span></div>
+  </div>
+  <p class="note" style="margin-top:-12px">Pilot targets, not results yet. The 60-day pilot measures each one.</p>
+  <div class="g2">
+    <div class="panel">
+      <h3>Connected care apps</h3>
+      <div class="conn" id="conn"></div>
+      <h3 style="margin-top:22px">Founding partner pilot</h3>
+      <div class="meter" style="background:var(--bg)"><div style="width:40%"></div></div>
+      <p class="note">Day 24 of 60 · 6 of 10 participant places used · weekly feedback call on Thursdays</p>
+    </div>
+    <div class="panel">
+      <h3>Waiting on your team</h3>
+      <div class="todo" id="todo"></div>
+    </div>
+  </div>
+  <h3 style="margin-top:30px">Pilot participants</h3>
+  <p class="sub">The AI only sees anonymous IDs. Names appear only for staff whose care-app login resolves them, so here only <span class="nm">Sam</span>'s profile is shown by name.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Participant</th><th>Current goal</th><th>Shift card</th><th>Solo progress</th><th>Next NDIS review</th></tr></thead><tbody id="ppl"></tbody></table></div>
+  <p class="note" style="margin-top:8px">Sample provider, participants and figures for the demo.</p>
+</div></section>
+
+<!-- NOTES AND PLANS -->
+<section data-v="notes" class="band"><div class="wrap">
+  <h1>Notes and plans flow in from two places, and are scrubbed on arrival</h1>
+  <p class="sub">Nobody re-types or re-files anything. Whatever the provider already keeps in its care app syncs by itself, and outside therapists upload through a secure link.</p>
+  <div class="g2" style="margin-top:20px">
+    <div class="panel">
+      <div class="row" style="margin:0 0 6px;justify-content:space-between"><h3 style="margin:0">Stream A · provider's care app</h3><span class="tag ok">Automatic</span></div>
+      <p class="sub">Pulled through ShiftCare's official API. New notes arrive as workers save them.</p>
+      <div class="files" id="filesA"></div>
+      <div class="row"><button id="syncBtn">Simulate a new shift note</button></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin:0 0 6px;justify-content:space-between"><h3 style="margin:0">Stream B · external therapist</h3><span class="tag">Guest link</span></div>
+      <p class="sub">An OT or behaviour therapist outside the provider uploads a plan or report. The link only accepts files for this one participant.</p>
+      <label class="drop" for="upl"><b>Drop a PDF or Word file here</b><span>or tap to choose one</span><input type="file" id="upl" accept=".pdf,.doc,.docx,.txt"></label>
+      <div class="row"><button id="sampleUp">Use the sample OT report</button></div>
+      <div class="files" id="filesB"></div>
+    </div>
+  </div>
+  <h2 style="margin-top:36px">What happens to every file on arrival</h2>
+  <div class="steps" id="steps"></div>
+  <div class="g2" style="margin-top:20px">
+    <div><h3>Before, as it sits in the care app</h3><div class="raw" id="rawTxt"></div></div>
+    <div><h3>After, what the AI actually sees</h3><div class="raw clean" id="cleanTxt"></div></div>
+  </div>
+  <p class="note" style="margin-top:8px">Sample names, address and NDIS number for the demo.</p>
+</div></section>
+
+<!-- 1 APPROVAL -->
+<section data-v="approve" class="band"><div class="wrap">
+  <div class="g2">
+    <div>
+      <h1>Review <span class="nm">Sam</span>'s shift card before it reaches the team</h1>
+      <p class="sub">The AI merged the OT sensory steps with behaviour triggers from the last 30 days of shift notes. The coordinator and the therapist both sign off, in whichever order suits them. The card goes to support workers once both have.</p>
+      <div class="src">
+        <div><b>Stream A · care app shift note, 12 Dec</b>Client #4092 left the store after a loud PA announcement near the deli. Calmed after 5 minutes outside with headphones.</div>
+        <div><b>Stream A · ABC log, 9 Dec</b>Queue of 6 people at checkout → hands over ears, refused to pay → worker paid, left.</div>
+        <div><b>Stream B · OT plan, uploaded by guest link</b>p. 34: Sensory load lowest before 11am. Use noise-cancelling headphones. Fade prompts from verbal to gesture.</div>
+      </div>
+      <p class="note">Every name, address and NDIS number was replaced with Client #4092 on entry.</p>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin:0 0 12px;justify-content:space-between"><h3 style="margin:0">Draft card · Client #4092</h3><span class="tag warn" id="apTag">Awaiting approval</span></div>
+      <p class="sub" style="margin-bottom:6px">Today's goal</p>
+      <textarea id="goal" rows="2"></textarea>
+      <p class="sub" style="margin:14px 0 6px">Five bullets (edit any line before approving)</p>
+      <ol class="bul" id="bullets"></ol>
+      <div class="sign" id="signCo"></div>
+      <div class="row">
+        <button class="pri" id="approveBtn">Sign off as coordinator</button>
+        <button id="resetBtn">Reset draft</button>
+      </div>
+      <p class="note" id="apNote" style="margin-top:10px"></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2 WORKER -->
+<section data-v="worker" class="band"><div class="wrap">
+  <div class="stage">
+    <div>
+      <h1>A 30-second card on the worker's phone</h1>
+      <p class="sub">The approved card appears inside the care app the team already uses, under <span class="nm">Sam</span>'s profile. After the shift, the worker taps how much help each item needed. That one tap feeds the therapist trends, the NDIS evidence pack and the family update.</p>
+      <h3 style="margin-top:24px">Recent shifts logged</h3>
+      <div class="log" id="shiftLog"></div>
+      <p class="note" style="margin-top:8px">Sample data for the demo.</p>
+    </div>
+    <div class="phone" aria-label="Phone mock-up of the care app">
+      <div class="screen">
+        <div class="sbar"><span>8:52</span><span>5G ▮▮▮</span></div>
+        <div class="notch"></div>
+        <div class="apphd"><small>Your care app · Today 9:00–11:30am</small><strong id="phName">Sam</strong><small>Community access · Grocery shopping</small></div>
+        <div id="phCard"></div>
+        <div class="card" id="post">
+          <div class="hd"><b>After shift</b><span class="timer">Takes 20 sec</span></div>
+          <div id="items"></div>
+          <textarea id="shiftNote" rows="2" placeholder="Shift note (optional)"></textarea>
+          <button class="pri" id="logBtn">Log shift</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3 THERAPIST -->
+<section data-v="therapist" class="band"><div class="wrap">
+  <p><span class="tag">Secure guest link · OT and behaviour therapist access · expires in 14 days</span></p>
+  <h1>Checkout queues, not shops, set off <span class="nm">Sam</span>'s shutdowns</h1>
+  <p class="sub">Pattern summary from 38 shift notes and 7 ABC records over 90 days. It used to take 20+ hours of chasing PDFs to see this.</p>
+  <div class="g2" style="margin-top:20px">
+    <div class="panel">
+      <div class="row" style="margin:0 0 10px;justify-content:space-between"><h3 style="margin:0">Shift card draft · Client #4092</h3><span class="tag warn" id="thTag">Needs your sign-off</span></div>
+      <div id="thCard" class="sub"></div>
+      <div class="sign" id="signTh"></div>
+      <div class="row"><button class="pri" id="thSignBtn">Sign off as therapist</button><a class="btn" href="#approve" style="text-decoration:none;display:inline-flex;align-items:center">Edit the draft</a></div>
+    </div>
+    <div class="panel">
+      <h3>Back from the latest shifts</h3>
+      <div class="log" id="thLog"></div>
+      <p class="note" style="margin-top:8px">Each support worker log lands here and in the coordinator's evidence pack.</p>
+    </div>
+    <div class="panel">
+      <h3>When incidents happened</h3>
+      <div class="hrs" id="hrs"></div>
+      <p class="note" style="margin-top:10px">Zero incidents in the 9–11am quiet window since the card went live.</p>
+      <h3 style="margin-top:22px">What came before them (ABC)</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Antecedent</th><th>Behaviour</th><th>What helped</th><th>Count</th></tr></thead><tbody id="abc"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin:0 0 10px;justify-content:space-between"><h3 style="margin:0">AI draft · plan update</h3><span class="tag" id="planTag">Draft</span></div>
+      <textarea id="planDraft" rows="13"></textarea>
+      <div class="row">
+        <button class="pri" id="planBtn">Approve plan update</button>
+        <button id="copyPlan">Copy text</button>
+      </div>
+      <p class="note" style="margin-top:10px">The therapist edits and signs off. The AI never sends a plan on its own.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 EVIDENCE -->
+<section data-v="evidence" class="band"><div class="wrap">
+  <div class="row" style="margin:0 0 10px;justify-content:space-between"><span class="tag">NDIS plan review evidence pack · Client #4092 · 1 Sep – 30 Nov 2026</span><button id="copyPack">Copy pack summary</button></div>
+  <h1><span class="nm">Sam</span> went from 20% to 80% solo grocery tasks in 90 days</h1>
+  <p class="sub">Built automatically from daily prompt-level logs and incident records. No admin hours spent stitching notes together.</p>
+  <div class="kpis">
+    <div class="kpi"><strong>80%</strong><span>tasks done solo in month 3 <em>up from 20%</em></span></div>
+    <div class="kpi"><strong>1</strong><span>sensory shutdown in month 3 <em>down from 4</em></span></div>
+    <div class="kpi"><strong id="kShifts">38</strong><span>shifts logged as evidence</span></div>
+    <div class="kpi"><strong>Auto</strong><span>built from shift logs, no manual report writing</span></div>
+  </div>
+  <div class="g2">
+    <div>
+      <h3>Help needed per task, by month</h3>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Full help</span><span><i style="background:var(--s2)"></i>Verbal reminder</span><span><i style="background:var(--s3)"></i>Solo</span></div>
+      <div class="stk" id="stk"></div>
+    </div>
+    <div>
+      <h3>Sensory shutdowns per month</h3>
+      <div class="cols" id="cols"></div>
+      <div class="xl" id="xl"></div>
+    </div>
+  </div>
+  <h2 style="margin-top:36px">Next chapter: keep Capacity Building funding for new skills</h2>
+  <p>Grocery shopping is now mastered, so the evidence supports moving the same support hours to the next independence goals rather than cutting them.</p>
+  <div class="next">
+    <div><b>Independent meal prep</b><span class="sub">Plan and cook 2 simple meals a week using the groceries <span class="nm">Sam</span> now buys solo.</span></div>
+    <div><b>Adelaide Metro bus travel</b><span class="sub">Travel to the shops by bus, using the same quiet-hours and step-back coaching.</span></div>
+  </div>
+  <h3 style="margin-top:30px">Monthly evidence</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Month</th><th>Shifts</th><th>Solo tasks</th><th>Shutdowns</th><th>Key change</th></tr></thead><tbody id="evT"></tbody></table></div>
+  <p class="note" style="margin-top:8px">Sample data for the demo, following the 90-day progression in the brief.</p>
+</div></section>
+
+<!-- 5 FAMILY -->
+<section data-v="family" class="band"><div class="wrap">
+  <div class="row" style="margin:0 0 18px;justify-content:center"><span class="tag" id="famTag">Waiting for coordinator approval</span><button class="pri" id="famBtn">Approve and send to family</button></div>
+  <article class="letter">
+    <div class="hero">
+      <p style="margin:0 0 6px;color:#cfe7e4">November update for <span class="nm">Sam</span>'s family</p>
+      <h2><span class="nm">Sam</span> did the whole grocery shop on his own this month</h2>
+    </div>
+    <div class="body">
+      <p>Hi there. Here is what <span class="nm">Sam</span> has been working on with the support team in November. It has been a big month.</p>
+      <div class="wins" id="wins"></div>
+      <p style="margin-bottom:4px"><b>How independent is the weekly shop?</b></p>
+      <div class="meter"><div style="width:80%"></div></div>
+      <p class="note">8 out of 10 steps done by <span class="nm">Sam</span> himself, up from 2 out of 10 in September.</p>
+      <p style="margin-top:18px"><b>What's next:</b> the team will start helping <span class="nm">Sam</span> plan and cook simple meals, and practise catching the bus to the shops.</p>
+      <p class="note">Sent by the coordinator. Reply to this message if you have any questions.</p>
+    </div>
+  </article>
+</div></section>
+</main>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DRAFT={goal:"Sam taps-and-go for 3 items himself (bread, milk, bananas).",
+bullets:["Shop in quiet hours (9–11am). Headphones on before walking in.","Give one verbal prompt, then wait 10 seconds before helping.","Watch for checkout queues over 4 people, PA announcements and trolley noise.","If Sam looks overwhelmed, step back 2m and point to the quiet exit near the entry.","Praise each solo tap-and-go out loud. Log the help level straight after the shift."]};
+const LV=[["Full help","#8a9a97"],["Verbal reminder","#4fa39c"],["Solo","#0d6b66"]];
+const ITEMS=["Bread","Milk","Bananas"];
+let S={signs:[],goal:DRAFT.goal,bullets:[...DRAFT.bullets],planOk:false,famSent:false,resolve:true,
+pick:[-1,-1,-1],log:[
+{d:"Mon 25 Nov",lv:[2,2,1],n:"Paid for all items. Needed one reminder at the bananas."},
+{d:"Thu 21 Nov",lv:[2,2,2],n:"Fully solo. Chose self-checkout without prompting."},
+{d:"Mon 18 Nov",lv:[2,1,2],n:"Short queue, used headphones. Calm the whole shop."}]};
+
+const live=()=>S.signs.length===2,has=r=>S.signs.some(x=>x.r===r);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const save=()=>window.claude?.hot?.snapshot?.(()=>S);
+
+function names(){const n=S.resolve?"Sam":"Client #4092";document.querySelectorAll('.nm').forEach(e=>e.textContent=n);$('phName').textContent="Sam"}
+
+function signRows(){const rows=[['co','Coordinator'],['th','Therapist']].map(([r,l])=>{const x=S.signs.find(y=>y.r===r);const i=S.signs.indexOf(x);return `<div><span>${l}</span>${x?`<b class="ok">Signed ${i===0?'first':'second'} · ${esc(x.t)}</b>`:'<b class="wait">Waiting</b>'}</div>`}).join('');
+  ['signCo','signTh'].forEach(id=>$(id).innerHTML=rows+`<div><span>Support worker phones</span>${live()?'<b class="ok">Card is live</b>':'<b class="wait">Goes live after both sign off</b>'}</div>`);
+  $('dotCo').className="dot"+(has('co')?" ok":"");$('dotTh').className="dot"+(has('th')?" ok":"");
+  $('thTag').textContent=has('th')?"Signed off":"Needs your sign-off";$('thTag').className="tag "+(has('th')?"ok":"warn");
+  $('thSignBtn').disabled=has('th');$('thSignBtn').textContent=has('th')?"Signed off as therapist":"Sign off as therapist";
+  $('thCard').innerHTML=`<p style="margin:0 0 6px"><b>Today:</b> ${esc(S.goal)}</p><ol>${S.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ol>`;
+  $('thLog').innerHTML=S.log.slice(0,3).map(r=>{const solo=r.lv.filter(x=>x===2).length;return `<div><span class="pill" style="background:${solo===3?'#0d6b66':solo===2?'#4fa39c':'#8a9a97'}">${solo}/3 solo</span><span>${esc(r.n||'No note')}<br><small>${esc(r.d)}</small></span></div>`}).join('');
+}
+function renderApprove(){
+  $('goal').value=S.goal;
+  $('bullets').innerHTML=S.bullets.map((b,i)=>`<li><textarea id="b${i}" rows="2" aria-label="Bullet ${i+1}">${esc(b)}</textarea></li>`).join('');
+  [$('goal'),...S.bullets.map((_,i)=>$('b'+i))].forEach(e=>e.disabled=S.signs.length>0);
+  $('approveBtn').textContent=has('co')?"Signed off as coordinator":"Sign off as coordinator";
+  $('approveBtn').disabled=has('co');
+  $('resetBtn').textContent=S.signs.length?"Withdraw sign-offs and edit":"Reset draft";
+  $('apTag').textContent=live()?"Live":S.signs.length?"1 of 2 sign-offs":"Awaiting sign-off";
+  $('apTag').className="tag "+(live()?"ok":"warn");
+  $('apNote').textContent=live()?"Pushed to Client #4092's profile in the care app. The care app shows it under Sam's name.":S.signs.length?"The draft is locked while sign-offs are collected.":"";
+  signRows();
+}
+function renderPhone(){
+  $('phCard').innerHTML=live()?`<div class="card"><div class="hd"><b>StridePath shift card</b><span class="timer">30-sec read</span></div><div class="goal"><b>Today:</b> ${esc(S.goal)}</div><ol>${S.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ol></div>`
+  :`<div class="locked">No card yet. It appears here once the coordinator and therapist have both signed off, in either order.<br><br><a href="#approve" style="color:#0d6b66;font-weight:600">Coordinator</a> · <a href="#therapist" style="color:#0d6b66;font-weight:600">Therapist</a></div>`;
+  $('items').innerHTML=ITEMS.map((it,i)=>`<div class="item">${it}<div class="seg">${LV.map((l,j)=>`<button id="p${i}${j}" data-i="${i}" data-j="${j}" aria-pressed="${S.pick[i]===j}">${l[0].replace(' reminder','')}</button>`).join('')}</div></div>`).join('');
+  $('logBtn').disabled=S.pick.includes(-1);
+  $('shiftLog').innerHTML=S.log.map(r=>{const solo=r.lv.filter(x=>x===2).length;return `<div><span class="pill" style="background:${solo===3?'#0d6b66':solo===2?'#4fa39c':'#8a9a97'}">${solo}/3 solo</span><span>${esc(r.n||'No note')}<br><small>${esc(r.d)} · ${r.lv.map((x,i)=>ITEMS[i]+': '+LV[x][0]).join(', ')}</small></span></div>`}).join('');
+  $('kShifts').textContent=35+S.log.length;
+}
+const HRS=[["9–11am",0],["11am–1pm",1],["1–3pm",1],["3–5pm",4],["5–7pm",1]];
+const ABC=[["Checkout queue over 4 people","Hands over ears, refused to pay","Self-checkout, headphones",3],["PA announcement","Left the store","5 min outside, headphones",2],["Trolley crash nearby","Froze in aisle","Worker stepped back 2m",1],["Usual item out of stock","Repeated questions, upset","Picture card of a swap item",1]];
+function renderTher(){
+  $('hrs').innerHTML=HRS.map(h=>`<div class="r"><span>${h[0]}</span><div class="t"><div style="width:${h[1]/4*100}%"></div></div><b>${h[1]}</b></div>`).join('');
+  $('abc').innerHTML=ABC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+  if(!$('planDraft').value)$('planDraft').value=`Plan update for Client #4092 (draft)
+
+1. Keep community shopping in the 9–11am quiet window. No incidents in this window over 90 days.
+2. 5 of 7 incidents followed checkout queues or PA announcements. Add self-checkout as the default and headphones on entry.
+3. Prompting has faded from full physical help to mostly solo. Move from verbal prompts to gesture-only prompts for the next 4 weeks.
+4. Step-back of 2m resolved every episode it was used in. Keep it as the first response.
+5. Recommend a new goal: simple meal prep using the weekly shop.`;
+  $('planDraft').disabled=S.planOk;
+  $('planTag').textContent=S.planOk?"Approved by therapist":"Draft";$('planTag').className="tag"+(S.planOk?" ok":"");
+  $('planBtn').disabled=S.planOk;$('planBtn').textContent=S.planOk?"Plan update approved":"Approve plan update";
+}
+const MON=[{m:"September",s:"Month 1",lv:[60,20,20],sh:4,n:12,k:"Baseline. Full physical help at most steps."},{m:"October",s:"Month 2",lv:[15,30,55],sh:2,n:13,k:"Shift card live. Quiet hours and verbal prompts."},{m:"November",s:"Month 3",lv:[5,15,80],sh:1,n:13,k:"Independent tap-and-go. Prompts fading to gestures."}];
+function tipOn(e,txt){const t=$('tip');t.textContent=txt;t.style.opacity=1;t.style.left=Math.min(e.clientX+12,innerWidth-230)+'px';t.style.top=(e.clientY+14)+'px'}
+function renderEv(){
+  $('stk').innerHTML=MON.map(r=>`<div class="r"><span>${r.s}<br>${r.m.slice(0,3)}</span><div class="bar">${r.lv.map((v,j)=>`<div data-t="${r.m}: ${LV[j][0]} ${v}%" class="${j===0?'l':''}" style="width:${v}%;background:var(--s${j+1})">${v>=12?v+'%':''}</div>`).join('')}</div></div>`).join('');
+  $('cols').innerHTML=MON.map(r=>`<div class="c"><span>${r.sh}</span><div data-t="${r.m}: ${r.sh} shutdown${r.sh>1?'s':''}" style="height:${r.sh/4*80}%"></div></div>`).join('');
+  $('xl').innerHTML=MON.map(r=>`<span>${r.m.slice(0,3)}</span>`).join('');
+  $('evT').innerHTML=MON.map((r,i)=>`<tr><td>${r.m}</td><td>${i===2?r.n-3+S.log.length:r.n}</td><td>${r.lv[2]}%</td><td>${r.sh}</td><td>${r.k}</td></tr>`).join('');
+  document.querySelectorAll('[data-t]').forEach(el=>{el.onmousemove=e=>tipOn(e,el.dataset.t);el.onmouseleave=()=>$('tip').style.opacity=0});
+}
+const WINS=[["Paid for the shopping himself","Tapped his own card at self-checkout on 9 of his last 10 trips."],["Stayed calm in busy shops","Only one tough moment all month, down from four in September. He used his headphones and took a short break outside."],["Chose his own groceries","Picked bread, milk and bananas from his list without help."]];
+function renderFam(){
+  $('wins').innerHTML=WINS.map(w=>`<div><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="var(--teal2)"/><path d="M13 23l6 6 12-13" stroke="var(--bg)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>${w[0]}</b><br><span class="sub">${w[1]}</span></span></div>`).join('');
+  $('famTag').textContent=S.famSent?"Approved and sent (demo, nothing was really sent)":"Waiting for coordinator approval";
+  $('famTag').className="tag"+(S.famSent?" ok":" warn");
+  $('famBtn').disabled=S.famSent;$('famBtn').textContent=S.famSent?"Sent":"Approve and send to family";
+}
+function drawCycle(){const N=[["Coordinator","#approve"],["Therapist","#therapist"],["Support worker","#worker"],["Evidence pack","#evidence"],["Family","#family"]];
+  const cx=280,cy=270,R=165;const pts=N.map((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+  let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8fd3c9"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffb59c"/></marker></defs>`;
+  h+=`<circle cx="${cx}" cy="${cy}" r="252" fill="rgba(255,255,255,.05)" stroke="#ff7a52" stroke-width="3"/>`;
+  h+=`<a href="#provider"><rect x="${cx-70}" y="2" width="140" height="36" rx="18" fill="#ff7a52"/><text x="${cx}" y="26" text-anchor="middle" fill="#fff" font-weight="800" font-size="16">Provider</text></a>`;
+  h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="6 8"/>`;
+  pts.forEach(([x,y])=>{const dx=x-cx,dy=y-cy,L=Math.hypot(dx,dy),u=dx/L,v=dy/L;h+=`<line x1="${cx+u*62}" y1="${cy+v*62}" x2="${x-u*54}" y2="${y-v*54}" stroke="#8fd3c9" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/>`});
+  h+=`<line x1="${cx}" y1="452" x2="${cx}" y2="${cy+64}" stroke="#ffb59c" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#ah2)"/>`;
+  h+=`<a href="#notes"><rect x="${cx-92}" y="452" width="184" height="50" rx="12" fill="#fff"/><text text-anchor="middle" fill="#0d4d4b" font-weight="700" font-size="14"><tspan x="${cx}" y="473">Notes and plans</tspan><tspan x="${cx}" y="491" font-weight="400" font-size="12">from the care app</tspan></text></a>`;
+  h+=`<circle cx="${cx}" cy="${cy}" r="58" fill="#ff7a52"/><text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-weight="800" font-size="17">StridePath AI</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#fff" font-size="13">Client #4092</text>`;
+  pts.forEach(([x,y],i)=>{h+=`<a href="${N[i][1]}"><circle cx="${x}" cy="${y}" r="48" fill="#fff"/><text text-anchor="middle" fill="#0d4d4b" font-weight="700" font-size="14">${N[i][0].split(' ').map((w,k,W)=>`<tspan x="${x}" y="${y+5+(k-(W.length-1)/2)*17}">${w}</tspan>`).join('')}</text></a>`});
+  $('cycle').innerHTML=h}
+const PPL=[["#4092","Grocery shopping solo",null,80,"Feb 2027"],["#3817","Catching the bus","Live",45,"Mar 2027"],["#5120","Simple meal prep","Needs therapist sign-off",30,"Jan 2027"],["#2264","Managing weekly money","Live",60,"Apr 2027"],["#4471","Laundry routine","Draft ready",25,"May 2027"],["#3398","Community gym","Live",70,"Jan 2027"]];
+let CONN=[["ShiftCare","Synced 4 min ago · 38 shift notes, 7 ABC records",true],["CareMaster","Not used by this provider",false],["Lumary","Not used by this provider",false]];
+function renderProv(){
+  $('conn').innerHTML=CONN.map((c,i)=>`<div><span><b>${c[0]}</b><small>${c[1]}</small></span>${c[2]?'<span class="tag ok">Connected</span>':`<button id="cn${i}" data-i="${i}">Connect</button>`}</div>`).join('');
+  const st=live()?"Live":S.signs.length?"1 of 2 sign-offs":"Awaiting sign-off";
+  $('ppl').innerHTML=PPL.map(p=>{const card=p[2]||st;return `<tr><td><b>Client ${p[0]}</b>${p[0]==='#4092'&&S.resolve?' · Sam':''}</td><td>${p[1]}</td><td>${card==='Live'?'<span class="tag ok">Live</span>':`<span class="tag warn">${card}</span>`}</td><td>${p[3]}%<div class="mini-bar"><div style="width:${p[3]}%"></div></div></td><td>${p[4]}</td></tr>`}).join('');
+  const T=[[!has('co'),"#approve","Sign off Client #4092's shift card","Coordinator"],[!has('th'),"#therapist","Therapist sign-off for Client #4092","Therapist"],[!S.famSent,"#family","Approve November family update for Client #4092","Coordinator"],[true,"#evidence","Evidence pack ready: Client #4092, review Feb 2027","Open"]];
+  $('todo').innerHTML=T.map(t=>`<a href="${t[1]}" class="${t[0]?'':'done'}"><span>${t[2]}</span><b>${t[0]?t[3]:'Done'}</b></a>`).join('');
+}
+const FA=[["PDF","Behaviour support plan","80 pages · from participant profile"],["PDF","OT functional assessment","34 pages · from participant profile"],["Note","Shift notes","38 notes · last 90 days"],["ABC","ABC behaviour logs","7 records"],["Inc","Incident reports","7 reports"]];
+let FB=[],extraA=[];
+const fileRow=(f,isNew)=>`<div class="${isNew?'new':''}"><i>${esc(f[0])}</i><span><b>${esc(f[1])}</b><small>${esc(f[2])}</small></span><span class="tag ok">Scrubbed</span></div>`;
+const RAW=`<mark>Sam Rivers</mark> (NDIS <mark>430 000 000</mark>) of <mark>14 Sample Street, Salisbury SA</mark> was supported by <mark>Jess</mark> to shop at 3:40pm. The checkout queue was long and Sam covered his ears and left. <mark>Mum (0400 000 000)</mark> was called.`;
+const CLEAN=`<mark>Client #4092</mark> (NDIS <mark>removed</mark>) of <mark>address removed</mark> was supported by <mark>Worker #W17</mark> to shop at 3:40pm. The checkout queue was long and Client #4092 covered his ears and left. <mark>Family contact (kept in care app)</mark> was called.`;
+const STEPS=[["Received","From the care-app API or the guest link"],["Scrubbed","Names, addresses, phone and NDIS numbers removed"],["Linked","Stored against the care app's own ID, Client #4092"],["Sydney only","Held in ap-southeast-2, zero data retention"],["Used","Read by the AI for cards, trends and evidence"]];
+function renderData(){
+  $('filesA').innerHTML=extraA.map(f=>fileRow(f,true)).join('')+FA.map(f=>fileRow(f)).join('');
+  $('filesB').innerHTML=FB.map(f=>fileRow(f,true)).join('');
+  $('steps').innerHTML=STEPS.map(x=>`<div><strong style="font-size:24px">${x[0]}</strong>${x[1]}</div>`).join('');
+  $('rawTxt').innerHTML=RAW;$('cleanTxt').innerHTML=CLEAN;
+}
+function all(){renderData();renderProv();renderApprove();renderPhone();renderTher();renderEv();renderFam();names();save()}
+
+const VIEWS=['intro','provider','notes','approve','worker','therapist','evidence','family'];
+function route(){const k=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'intro';
+  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===k));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.k===k));}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id==='goal')S.goal=e.target.value;else if(/^b\d$/.test(id))S.bullets[+id[1]]=e.target.value;save()});
+const sign=r=>{if(has(r))return;S.signs.push({r,t:new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})});all();toast(live()?"Both signed off. The card is now on the worker's phone.":"Signed off. Waiting for the "+(r==='co'?'therapist':'coordinator')+".")};
+$('approveBtn').onclick=()=>sign('co');$('thSignBtn').onclick=()=>sign('th');
+$('resetBtn').onclick=()=>{if(S.signs.length){S.signs=[]}else{S.goal=DRAFT.goal;S.bullets=[...DRAFT.bullets]}all()};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pick[+b.dataset.i]=+b.dataset.j;renderPhone();save()};
+$('logBtn').onclick=()=>{const d=new Date();S.log.unshift({d:d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}),lv:[...S.pick],n:$('shiftNote').value.trim()});S.pick=[-1,-1,-1];$('shiftNote').value='';all();toast("Shift logged. Sent back to the therapist and coordinator.")};
+$('planBtn').onclick=()=>{S.planOk=true;renderTher();save();toast("Plan update approved by therapist.")};
+$('famBtn').onclick=()=>{S.famSent=true;renderFam();save();toast("Demo only: in the pilot this goes to the family's existing contact details.")};
+$('resolve').onchange=e=>{S.resolve=e.target.checked;names();renderProv();save()};
+$('syncBtn').onclick=()=>{extraA.unshift(["Note","New shift note","Just now · synced from ShiftCare"]);renderData();toast("New shift note synced and scrubbed.")};
+const addB=n=>{FB.unshift(["Doc",n,"Uploaded just now by guest link · names removed"]);renderData();toast("File received, scrubbed and linked to Client #4092.")};
+$('sampleUp').onclick=()=>addB("OT progress report, Dec 2026.pdf");
+$('upl').onchange=e=>{const f=e.target.files[0];if(f)addB(f.name);e.target.value=''};
+$('conn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=CONN[+b.dataset.i];c[2]=true;c[1]='Connected just now (demo)';renderProv();toast(c[0]+' connected. In the pilot this uses its official API.')};
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast("Copy was blocked by the browser.")}};
+$('copyPlan').onclick=()=>copy($('planDraft').value,"Plan draft copied.");
+$('copyPack').onclick=()=>copy(`NDIS plan review evidence pack, Client #4092, 1 Sep to 30 Nov 2026
+Solo grocery tasks: ${MON.map(r=>r.m+' '+r.lv[2]+'%').join(', ')}
+Sensory shutdowns per month: ${MON.map(r=>r.m+' '+r.sh).join(', ')}
+Shifts logged: ${35+S.log.length}
+Recommendation: continue Capacity Building funding for independent meal prep and Adelaide Metro bus travel.`,"Pack summary copied.");
+
+drawCycle();
+function start(d){if(d&&d.log&&d.signs)S=Object.assign(S,d);$('resolve').checked=S.resolve;route();all()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
